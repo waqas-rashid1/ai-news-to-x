@@ -19,16 +19,17 @@
   },
   "dependencies": {
     "fast-xml-parser": "^5.3.6",
+    "htmlparser2": "^12.0.0",
     "twitter-text": "^3.1.0",
-    "zod": "^4.3.5",
-    "yaml": "^2.8.2"
+    "yaml": "^2.8.2",
+    "zod": "^4.3.5"
   },
   "devDependencies": {
     "@types/node": "^24.10.1",
+    "prettier": "^3.7.4",
     "tsx": "^4.20.5",
     "typescript": "^5.9.3",
-    "vitest": "^4.0.16",
-    "prettier": "^3.7.4"
+    "vitest": "^4.0.16"
   },
   "description": "Publish source-linked AI news to your X account with Buffer, Gemini, and GitHub Actions.",
   "license": "MIT"

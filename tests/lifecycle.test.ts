@@ -144,7 +144,7 @@ beforeEach(() => {
         if (body.query.includes('query Post(')) return json({ data: { post } });
         throw new Error('Unexpected Buffer request');
       }
-      if (url.includes('blog.cloudflare.com'))
+      if (new URL(url).hostname === 'blog.cloudflare.com')
         return new Response(
           `<rss><channel><item><title>Multimodal LLM inference update</title><link>https://blog.cloudflare.com/example-news/</link><pubDate>${new Date().toUTCString()}</pubDate><description>Separate tokenizer and vision encoding stages improve routing for multimodal workloads and provide a practical approach to open model serving.</description></item></channel></rss>`,
         );

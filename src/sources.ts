@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { Parser } from 'htmlparser2';
 import { XMLParser } from 'fast-xml-parser';
 import type { Source } from './config.js';
 
@@ -18,14 +19,26 @@ const parser = new XMLParser({
   processEntities: true,
 });
 function stripHtml(s: string): string {
-  return s
-    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
-    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
-    .replace(/<[^>]*>/g, ' ')
-    .replace(/&nbsp;/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim()
-    .slice(0, 1500);
+  let text = '';
+  let suppressed = 0;
+  const html = new Parser(
+    {
+      onopentag(name) {
+        if (name === 'script' || name === 'style') suppressed++;
+        if (!suppressed) text += ' ';
+      },
+      ontext(value) {
+        if (!suppressed) text += value;
+      },
+      onclosetag(name) {
+        if ((name === 'script' || name === 'style') && suppressed) suppressed--;
+        if (!suppressed) text += ' ';
+      },
+    },
+    { decodeEntities: true },
+  );
+  html.end(s);
+  return text.replace(/\s+/g, ' ').trim().slice(0, 1500);
 }
 function asText(v: unknown): string {
   if (typeof v === 'string' || typeof v === 'number') return String(v);

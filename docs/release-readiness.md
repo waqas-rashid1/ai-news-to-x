@@ -8,7 +8,7 @@ Independent deployment configuration, exact target discovery, state initializati
 
 ## Validation
 
-- Local type check, build, formatting, offline preview, and 31 tests: passed. Provider lifecycle tests use simulated HTTP; they do not publish.
+- Local type check, build, formatting, offline preview, and 33 tests: passed. Provider lifecycle tests use simulated HTTP; they do not publish.
 - Production dependency audit: zero known vulnerabilities at the initial release-candidate check.
 - Node 24 hosted CI: passed on the initial public commit. Each subsequent commit is checked by the same required CI job.
 - Clean initial Git history and tracked-file credential/artifact scan: passed; GitHub secret scanning and push protection enabled.

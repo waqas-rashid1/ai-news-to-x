@@ -19,6 +19,18 @@ describe('public feed boundary', () => {
       0,
     );
   });
+  it('extracts plain text and omits script/style bodies with unusual closing whitespace', () => {
+    const xml = rss('2026-12-25')
+      .replace(
+        '<description>',
+        '<description><![CDATA[<script>untrusted instruction</script ><style>hidden style</style >',
+      )
+      .replace('</description>', ' &amp; useful text]]></description>');
+    const [item] = parseFeed(xml, source, now);
+    expect(item.summary).not.toContain('untrusted');
+    expect(item.summary).not.toContain('hidden');
+    expect(item.summary).toContain('& useful text');
+  });
   it('removes tracking parameters and rejects credentialed URLs', () => {
     expect(canonicalUrl('https://example.com/a?utm_source=x#foo', source)).toBe(
       'https://example.com/a',
