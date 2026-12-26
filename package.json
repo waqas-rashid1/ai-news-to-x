@@ -1,0 +1,35 @@
+{
+  "name": "ai-news-to-x",
+  "version": "1.0.0-rc.1",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "check": "tsc --noEmit",
+    "build": "tsc",
+    "test": "vitest run tests",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "bot": "node --import tsx src/main.ts",
+    "preview": "node --import tsx src/main.ts preview",
+    "preview:offline": "node --import tsx src/main.ts fixtures",
+    "scan": "node scripts/scan.mjs"
+  },
+  "dependencies": {
+    "fast-xml-parser": "^5.3.6",
+    "twitter-text": "^3.1.0",
+    "zod": "^4.3.5",
+    "yaml": "^2.8.2"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "tsx": "^4.20.5",
+    "typescript": "^5.9.3",
+    "vitest": "^4.0.16",
+    "prettier": "^3.7.4"
+  },
+  "description": "Publish source-linked AI news to your X account with Buffer, Gemini, and GitHub Actions.",
+  "license": "MIT"
+}

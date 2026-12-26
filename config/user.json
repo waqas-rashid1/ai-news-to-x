@@ -1,0 +1,7 @@
+{
+  "cadenceDays": 2,
+  "contentPolicy": "news_only",
+  "geminiModel": "gemini-3.5-flash-lite",
+  "audience": "Developers building practical AI applications",
+  "voice": "Clear, specific, measured. Explain a useful implication without hype."
+}

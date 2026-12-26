@@ -1,0 +1,7 @@
+# Deployment owners should replace this handle in their own copy.
+/.github/ @waqas-rashid1
+/src/buffer.ts @waqas-rashid1
+/src/pipeline.ts @waqas-rashid1
+/src/state.ts @waqas-rashid1
+/src/cli.ts @waqas-rashid1
+/package*.json @waqas-rashid1

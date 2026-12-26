@@ -1,0 +1,90 @@
+name: AI News to X
+on:
+  schedule:
+    - cron: '17 15 * * *'
+      timezone: 'Etc/UTC' # Change this and the cron here; runtime reads this same schedule.
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'setup → review preview → activate. test-post creates ONE real post.'
+        type: choice
+        options:
+          [setup, connections, preview, activate, pause, status, reconcile, test-post, recover]
+        default: setup
+      confirm_handle:
+        description: 'Your exact X handle; required for activate, test-post, recover. NEVER enter a key.'
+        type: string
+      start_date:
+        description: 'Optional YYYY-MM-DD for first activation (default: tomorrow). Leave blank on resume.'
+        type: string
+      recovery_slot:
+        description: 'Recovery only: exact ledger slot ID'
+        type: string
+      confirm_text_hash:
+        description: 'Recovery only: exact ledger textHash'
+        type: string
+      recovery_buffer_id:
+        description: 'Recovery only: verified Buffer post ID; leave blank if skipping'
+        type: string
+      recovery_skip:
+        description: 'Recovery only: permanently skip unresolved slot without publishing'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: ai-news-to-x-state
+  cancel-in-progress: false
+jobs:
+  inspect:
+    if: github.event_name == 'workflow_dispatch' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && (inputs.mode == 'connections' || inputs.mode == 'preview' || inputs.mode == 'status')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Inspect without posting
+        env:
+          BOT_COMMAND: ${{ inputs.mode }}
+          GITHUB_TOKEN: ${{ github.token }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          TARGET_X_HANDLE: ${{ vars.TARGET_X_HANDLE }}
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: npm run bot
+  manage:
+    if: (github.event_name != 'schedule' || vars.TARGET_X_HANDLE != '') && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.mode != 'connections' && inputs.mode != 'preview' && inputs.mode != 'status'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Run selected operation
+        env:
+          BOT_COMMAND: ${{ github.event_name == 'schedule' && 'publish' || inputs.mode }}
+          GITHUB_TOKEN: ${{ github.token }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          TARGET_X_HANDLE: ${{ vars.TARGET_X_HANDLE }}
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          CONFIRM_HANDLE: ${{ inputs.confirm_handle }}
+          START_DATE: ${{ inputs.start_date }}
+          RECOVERY_SLOT: ${{ inputs.recovery_slot }}
+          CONFIRM_TEXT_HASH: ${{ inputs.confirm_text_hash }}
+          RECOVERY_BUFFER_ID: ${{ inputs.recovery_buffer_id }}
+          RECOVERY_SKIP: ${{ inputs.recovery_skip }}
+        run: npm run bot

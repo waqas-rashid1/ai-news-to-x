@@ -1,0 +1,39 @@
+[
+  {
+    "id": "openai",
+    "name": "OpenAI News",
+    "feed": "https://openai.com/news/rss.xml",
+    "host": "openai.com"
+  },
+  {
+    "id": "google",
+    "name": "Google AI Blog",
+    "feed": "https://blog.google/technology/ai/rss/",
+    "host": "blog.google"
+  },
+  {
+    "id": "github",
+    "name": "GitHub Blog",
+    "feed": "https://blog.github.com/feed/",
+    "host": "github.blog"
+  },
+  {
+    "id": "cloudflare",
+    "name": "Cloudflare Blog",
+    "feed": "https://blog.cloudflare.com/rss/",
+    "host": "blog.cloudflare.com"
+  },
+  {
+    "id": "huggingface",
+    "name": "Hugging Face Blog",
+    "feed": "https://huggingface.co/blog/feed.xml",
+    "host": "huggingface.co"
+  },
+  { "id": "cncf", "name": "CNCF Blog", "feed": "https://www.cncf.io/feed/", "host": "www.cncf.io" },
+  {
+    "id": "postgresql",
+    "name": "PostgreSQL News",
+    "feed": "https://www.postgresql.org/news.rss",
+    "host": "www.postgresql.org"
+  }
+]
