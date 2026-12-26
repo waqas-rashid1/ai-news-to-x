@@ -159,7 +159,7 @@ export class BufferPublisher {
       'query Post($input: PostInput!) { post(input:$input) { id text status externalLink sentAt createdAt channelId } }',
       { input: { id } },
     );
-    if (!data.post?.id || data.post.channelId !== this.channel)
+    if (data.post?.id !== id || data.post.channelId !== this.channel)
       throw new Error('Buffer post missing or wrong channel');
     return data.post;
   }
@@ -169,6 +169,7 @@ export class BufferPublisher {
     ).toISOString();
     let after: string | null = null;
     let pages = 0;
+    let match: ProviderPost | null = null;
     do {
       const data: PostsData = await this.gql<PostsData>(
         'query Posts($input: PostsInput!, $after: String) { posts(input:$input,first:50,after:$after) { edges { node { id text status externalLink sentAt createdAt channelId } } pageInfo { endCursor hasNextPage } } }',
@@ -185,10 +186,10 @@ export class BufferPublisher {
       const matches = result.edges
         .map((x: { node: ProviderPost }) => x.node)
         .filter((p: ProviderPost) => p.text === record.text && p.channelId === this.channel);
-      if (matches.length > 1)
+      if (matches.length > 1 || (matches.length === 1 && match))
         throw new Error('Multiple exact Buffer matches; manual recovery required');
-      if (matches.length === 1) return matches[0];
-      if (!result.pageInfo.hasNextPage) return null;
+      if (matches.length === 1) match = matches[0];
+      if (!result.pageInfo.hasNextPage) return match;
       after = result.pageInfo.endCursor;
       if (!after) throw new Error('Buffer pagination cursor missing');
       pages++;

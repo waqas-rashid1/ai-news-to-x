@@ -7,11 +7,13 @@ Turn recent AI announcements into concise, source-linked posts on **your own X a
 
 **[Use this template](https://github.com/waqas-rashid1/ai-news-to-x/generate)** · [Setup guide](docs/setup.md) · [Operations](docs/operations.md) · [Contribute](CONTRIBUTING.md)
 
+**Release candidate:** automated checks pass; independent live provider acceptance is still pending. See [release readiness](docs/release-readiness.md).
+
 ## What it does
 
 - Selects AI stories from primary publishers published within the past seven days.
 - Writes an original short post, checks source support, and appends the article link.
-- Publishes every other day by default, starting on the date you activate.
+- Publishes every other day by default, starting on your chosen future activation date.
 - Prevents repeated text/source URLs and saves state before contacting Buffer.
 - Stops new submissions when an earlier result is uncertain.
 - Uses **news only** by default: no verified news means no post. Optional evergreen fallback uses posts **you** supply.

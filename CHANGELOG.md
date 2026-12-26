@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.0-rc.1 — 2026-12-26
 
 - Independent template deployment with exact Buffer/X target discovery.
 - Setup preview, explicit activation, pause, status, and manual recovery.

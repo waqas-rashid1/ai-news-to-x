@@ -8,9 +8,12 @@ Independent deployment configuration, exact target discovery, state initializati
 
 ## Validation
 
-- Local checks and simulated provider lifecycle: pending final run.
-- Hosted CI and public repository scan: pending publication.
-- Fresh template generation and empty/paused state: pending publication.
+- Local type check, build, formatting, offline preview, and 31 tests: passed. Provider lifecycle tests use simulated HTTP; they do not publish.
+- Production dependency audit: zero known vulnerabilities at the initial release-candidate check.
+- Node 24 hosted CI: passed on the initial public commit. Each subsequent commit is checked by the same required CI job.
+- Clean initial Git history and tracked-file credential/artifact scan: passed; GitHub secret scanning and push protection enabled.
+- Fresh private repository generated from the template: passed. It began with one parentless commit, only main, no secrets, no variables, and no state. Its status workflow passed and reported not configured.
+- Separate-account fork UI acceptance: not exercised; fork setup and scheduled-workflow enablement are documented.
 - Live Buffer/Gemini read-only setup in an independent test repository: pending securely supplied test credentials.
 - Live X posting from this reusable template: not performed; requires a designated test account and explicit authorization.
 
