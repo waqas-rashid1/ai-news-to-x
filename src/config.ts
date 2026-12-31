@@ -11,7 +11,6 @@ export const root = existsSync(path.join(sourceRoot, 'package.json'))
   ? sourceRoot
   : path.resolve(sourceRoot, '..');
 export const UserSchema = z.object({
-  cadenceDays: z.number().int().min(1).max(30),
   contentPolicy: z.enum(['news_only', 'prefer_news', 'evergreen_only']),
   geminiModel: z.string().regex(/^[a-zA-Z0-9._-]+$/),
   audience: z.string().min(3).max(300),
@@ -44,7 +43,7 @@ export const limits = {
   modelMaxInputChars: 7000,
   maxBufferCalls: 20,
 };
-export type Schedule = { timezone: string; hour: number; minute: number };
+export type Schedule = { timezone: string; hour: number; minute: number; hours?: number[] };
 export function parseSchedule(document: unknown): Schedule {
   const schema = z.object({
     on: z.object({
@@ -54,20 +53,44 @@ export function parseSchedule(document: unknown): Schedule {
     }),
   });
   const entry = schema.parse(document).on.schedule[0];
-  const match = /^(\d{1,2}) (\d{1,2}) \* \* \*$/.exec(entry.cron);
-  if (!match || Number(match[1]) > 59 || Number(match[2]) > 23)
+  const match = /^(\d{1,2}) (\d{1,2}(?:,\d{1,2})*) \* \* \*$/.exec(entry.cron);
+  const hours = match
+    ? match[2]
+        .split(',')
+        .map(Number)
+        .sort((a, b) => a - b)
+    : [];
+  if (
+    !match ||
+    Number(match[1]) > 59 ||
+    hours.some((h) => h > 23) ||
+    new Set(hours).size !== hours.length ||
+    hours.length > 6
+  )
     throw new Error(
-      'Use one daily cron: MINUTE HOUR * * *. Cadence is configured in config/user.json.',
+      'Use one cron: MINUTE HOURS * * *, with 1–6 unique comma-separated hours (0–23).',
     );
   try {
     new Intl.DateTimeFormat('en', { timeZone: entry.timezone }).format();
   } catch {
     throw new Error('Schedule timezone must be a valid IANA timezone');
   }
-  return { timezone: entry.timezone, hour: Number(match[2]), minute: Number(match[1]) };
+  return {
+    timezone: entry.timezone,
+    hour: hours[0],
+    minute: Number(match[1]),
+    ...(hours.length > 1 ? { hours } : {}),
+  };
+}
+async function workflowConfig() {
+  return parse(await readFile(path.join(root, '.github/workflows/bot.yml'), 'utf8'));
 }
 export async function scheduleConfig(): Promise<Schedule> {
-  return parseSchedule(parse(await readFile(path.join(root, '.github/workflows/bot.yml'), 'utf8')));
+  return parseSchedule(await workflowConfig());
+}
+export async function cadenceConfig(): Promise<number> {
+  const doc = await workflowConfig();
+  return z.coerce.number().int().min(1).max(30).parse(doc.env?.POST_EVERY_DAYS);
 }
 export function targetHandle(): string {
   const h = (process.env.TARGET_X_HANDLE || '').replace(/^@/, '').toLowerCase();
@@ -101,13 +124,12 @@ export function assertManualRun(): void {
     throw new Error('This operation requires a manual workflow run');
 }
 export async function binding() {
-  const user = await userConfig(),
-    schedule = await scheduleConfig();
+  const schedule = await scheduleConfig();
   return {
     repository: repository(),
     handle: targetHandle(),
     schedule,
-    cadenceDays: user.cadenceDays,
+    cadenceDays: await cadenceConfig(),
   };
 }
 export function fingerprint(value: unknown): string {

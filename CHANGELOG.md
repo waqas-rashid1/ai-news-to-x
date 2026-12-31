@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Default to two daily posting windows (14 weekly slots).
+- Put all schedule controls at the top of the workflow and add a prominent SCHEDULE.md guide.
+- Support 1–6 posting hours with separate duplicate-protected slots and configurable day cadence.
+- Add manual reschedule with future start, pause, exact-account checks, and preserved ledger.
+- Existing deployments must pause and reschedule when adopting the new defaults; API secret names are unchanged.
+
 ## 1.0.0-rc.1 — 2026-12-26
 
 - Independent template deployment with exact Buffer/X target discovery.

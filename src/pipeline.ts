@@ -224,7 +224,7 @@ export async function runPublish(now = new Date(), test = false): Promise<void> 
     await summary(`Reconciled previous submission; no posting slot on ${date}.`);
     return;
   }
-  const id = slotId(bound.handle, date, test);
+  const id = slotId(bound.handle, date, test, bound.schedule, now);
   if (snap.state.records.some((r) => r.slotId === id)) {
     await summary(`${id} already recorded; no duplicate submission.`);
     return;

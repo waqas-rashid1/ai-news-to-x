@@ -5,7 +5,7 @@ Turn recent AI announcements into concise, source-linked posts on **your own X a
 [![CI](https://github.com/waqas-rashid1/ai-news-to-x/actions/workflows/ci.yml/badge.svg)](https://github.com/waqas-rashid1/ai-news-to-x/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-**[Use this template](https://github.com/waqas-rashid1/ai-news-to-x/generate)** · [Setup guide](docs/setup.md) · [Operations](docs/operations.md) · [Contribute](CONTRIBUTING.md)
+**[Use this template](https://github.com/waqas-rashid1/ai-news-to-x/generate)** · **[Edit posting schedule](SCHEDULE.md)** · [Setup guide](docs/setup.md) · [Operations](docs/operations.md) · [Contribute](CONTRIBUTING.md)
 
 **Release candidate:** automated checks pass; independent live provider acceptance is still pending. See [release readiness](docs/release-readiness.md).
 
@@ -13,7 +13,7 @@ Turn recent AI announcements into concise, source-linked posts on **your own X a
 
 - Selects AI stories from primary publishers published within the past seven days.
 - Writes an original short post, checks source support, and appends the article link.
-- Publishes every other day by default, starting on your chosen future activation date.
+- Targets 14 posts per week by default: 08:17 and 20:17 UTC daily, starting on your chosen future activation date.
 - Prevents repeated text/source URLs and saves state before contacting Buffer.
 - Stops new submissions when an earlier result is uncertain.
 - Uses **news only** by default: no verified news means no post. Optional evergreen fallback uses posts **you** supply.
@@ -22,7 +22,7 @@ This is a self-hosted template: each deployer uses their own accounts, credentia
 
 ## Quick start — two secrets, one handle
 
-You need a GitHub account, an X account connected in Buffer, a Buffer API key, and a Gemini API key. The default is one post every two days at **15:17 UTC**. You can keep that schedule for setup.
+You need a GitHub account, an X account connected in Buffer, a Buffer API key, and a Gemini API key. The default is **two posts daily at 08:17 and 20:17 UTC** (14 weekly slots). Before setup, use the **[schedule guide](SCHEDULE.md)** to choose your timezone and posting hours.
 
 1. Click **[Use this template → Create a new repository](https://github.com/waqas-rashid1/ai-news-to-x/generate)**. Use the default branch only. Choose public for standard hosted Actions compute without a bill, or private if draft/state privacy is more important. Forks also work, but you must enable Actions and the scheduled workflow in the fork.
 2. In **your new repository**, open **Settings → Secrets and variables → Actions → Secrets → New repository secret**. Add `BUFFER_API_KEY` from [Buffer Settings → API](https://publish.buffer.com/settings/api) and `GEMINI_API_KEY` from [Google AI Studio](https://aistudio.google.com/apikey). Never paste keys into a file, workflow input, issue, or pull request.
@@ -54,12 +54,12 @@ GitHub Actions may delay or drop scheduled runs. Missed dates are not replayed i
 
 ## Customize before setup
 
-- **Time and timezone:** edit the one `schedule` entry in [.github/workflows/bot.yml](.github/workflows/bot.yml). For example, `cron: '17 20 * * *'` with `timezone: 'Asia/Karachi'` means 20:17 Karachi time. The application reads this same file, so there is no second clock setting. Keep one daily cron with numeric minute/hour and `* * *` for the remaining fields.
-- **Cadence, writing voice, audience, model, content policy:** edit [config/user.json](config/user.json). `cadenceDays: 2` means every other local calendar day, not exactly three posts every week. Personalize the voice and sources for your audience.
+- **Posting times, timezone, and cadence:** edit the clearly marked section at the top of [.github/workflows/bot.yml](.github/workflows/bot.yml). All schedule settings are in this one file. See **[SCHEDULE.md](SCHEDULE.md)** for copyable one-, two-, and three-post examples.
+- **Writing voice, audience, model, content policy:** edit [config/user.json](config/user.json). Personalize the voice and sources for your audience.
 - **Sources:** edit [config/sources.json](config/sources.json); only listed HTTPS hosts are followed. At most eight feeds are fetched with bounded size/time. Freshness is fixed at seven days.
 - **Fallback:** `news_only` skips unsupported/unavailable news. `prefer_news` can use your unused original entries in [content/evergreen.json](content/evergreen.json). `evergreen_only` needs only Buffer. The file starts empty to avoid identical boilerplate posts across deployments. See [configuration](docs/configuration.md).
 
-Once setup binds the account, cadence, and schedule, changing them blocks posting. Restore the original settings or follow [migration guidance](docs/operations.md); never delete a ledger to clear an error.
+Once setup binds the account, cadence, and schedule, changing them blocks posting. For schedule changes, pause, edit the schedule, run **reschedule** with your handle, then **activate**. History is preserved and the new schedule starts on a future date. Account changes require a separate migration; see [operations](docs/operations.md). Never delete a ledger to clear an error.
 
 ## Cost and privacy
 

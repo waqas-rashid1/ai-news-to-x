@@ -250,6 +250,37 @@ describe('complete deployment lifecycle with simulated providers', () => {
     expect(submits).toBe(1);
     expect(state!.records[0].status).toBe('published');
   });
+  it('reschedules only while paused, preserves history, and requires reactivation', async () => {
+    await main('setup');
+    await main('activate');
+    await expect(main('reschedule')).rejects.toThrow('pause');
+    vi.stubEnv('BOT_COMMAND', 'test-post');
+    await runPublish(new Date(), true);
+    await main('pause');
+    const records = JSON.stringify(state!.records),
+      sources = JSON.stringify(state!.usedSourceUrls);
+    state!.bindingHash = 'old-schedule-fingerprint';
+    await main('reschedule');
+    expect(state!.enabled).toBe(false);
+    expect(state!.bindingHash).not.toBe('old-schedule-fingerprint');
+    expect(JSON.stringify(state!.records)).toBe(records);
+    expect(JSON.stringify(state!.usedSourceUrls)).toBe(sources);
+    await main('activate');
+    expect(state!.enabled).toBe(true);
+    expect(submits).toBe(1);
+  });
+  it('refuses reschedule with uncertain submissions or wrong confirmation', async () => {
+    await main('setup');
+    await main('activate');
+    vi.stubEnv('BOT_COMMAND', 'test-post');
+    throwAfterSubmit = true;
+    await expect(runPublish(new Date(), true)).rejects.toThrow('uncertain');
+    await main('pause');
+    await expect(main('reschedule')).rejects.toThrow('pending');
+    vi.stubEnv('CONFIRM_HANDLE', 'other');
+    await expect(main('reschedule')).rejects.toThrow('exact');
+    expect(submits).toBe(1);
+  });
   it('rejects untrusted branch and fork PR event before writes', async () => {
     vi.stubEnv('GITHUB_REF', 'refs/heads/contributor');
     await expect(main('setup')).rejects.toThrow('default branch');
