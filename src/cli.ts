@@ -5,8 +5,9 @@ import {
   targetHandle,
   assertTrustedRun,
   assertManualRun,
+  fingerprint,
 } from './config.js';
-import { addDays, localDate, dayNumber, nextDates } from './schedule.js';
+import { addDays, localDate, dayNumber, nextDates, scheduleTimes } from './schedule.js';
 import { selectContent, publisherFor, runPublish, reconcile } from './pipeline.js';
 import { GitHubStateStore, initialState, assertBinding, updateRecord } from './state.js';
 import { discoverTarget } from './buffer.js';
@@ -69,7 +70,7 @@ export async function main(
     assertBinding(state, bound);
     if (state.startDate)
       await summary(
-        `Eligible dates: ${nextDates(state.startDate, new Date(), bound.schedule, bound.cadenceDays).join(', ')}. Time: ${bound.schedule.hour}:${String(bound.schedule.minute).padStart(2, '0')} ${bound.schedule.timezone}. Dates already consumed are never replayed.`,
+        `Eligible dates: ${nextDates(state.startDate, new Date(), bound.schedule, bound.cadenceDays).join(', ')}. Time: ${scheduleTimes(bound.schedule)} ${bound.schedule.timezone}. Dates already consumed are never replayed.`,
       );
     return;
   }
@@ -105,6 +106,31 @@ export async function main(
     return;
   }
   let snap = await store.load();
+  if (command === 'reschedule') {
+    assertManualRun();
+    confirm(bound.handle);
+    if (snap.state.enabled) throw new Error('Run pause before reschedule.');
+    if (snap.state.repository !== bound.repository || snap.state.handle !== bound.handle)
+      throw new Error('Reschedule cannot change repository or account.');
+    if (
+      snap.state.records.some((r) =>
+        ['submission_pending', 'unknown', 'accepted'].includes(r.status),
+      )
+    )
+      throw new Error('Resolve pending submissions using the previous settings before reschedule.');
+    await publisherFor(snap.state).verifyTarget();
+    const today = localDate(new Date(), bound.schedule.timezone);
+    const start = process.env.START_DATE || addDays(today, 1);
+    if (dayNumber(start) <= dayNumber(today))
+      throw new Error('start_date must be a future local date');
+    snap.state.bindingHash = fingerprint(bound);
+    snap.state.startDate = start;
+    await store.save(snap.state, snap.sha);
+    await summary(
+      `Schedule updated: ${scheduleTimes(bound.schedule)} ${bound.schedule.timezone}, every ${bound.cadenceDays} days, starting ${start}. History preserved; still PAUSED. Run activate to resume.`,
+    );
+    return;
+  }
   assertBinding(snap.state, bound);
   if (command === 'activate') {
     assertManualRun();
@@ -122,7 +148,7 @@ export async function main(
     snap.state.enabled = true;
     await store.save(snap.state, snap.sha);
     await summary(
-      `Activated @${bound.handle}. Anchor: ${snap.state.startDate}. Schedule: ${bound.schedule.hour}:${String(bound.schedule.minute).padStart(2, '0')} ${bound.schedule.timezone}, every ${bound.cadenceDays} days. No post submitted by activation.`,
+      `Activated @${bound.handle}. Anchor: ${snap.state.startDate}. Schedule: ${scheduleTimes(bound.schedule)} ${bound.schedule.timezone}, every ${bound.cadenceDays} days. No post submitted by activation.`,
     );
     return;
   }

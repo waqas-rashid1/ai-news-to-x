@@ -13,7 +13,7 @@ No Buffer IDs, GitHub PAT, deploy key, or X developer key must be entered manual
 
 ## First setup and activation
 
-Customize cadence and schedule before setup. `setup` matches the exact connected X profile, checks Gemini access, creates a supported preview, then creates an orphan `bot-state` branch containing an empty ledger. It creates no post. Repeating setup preserves activation state and history and checks the target again.
+Customize cadence and schedule before setup using [SCHEDULE.md](../SCHEDULE.md). `setup` matches the exact connected X profile, checks Gemini access, creates a supported preview, then creates an orphan `bot-state` branch containing an empty ledger. It creates no post. Repeating setup preserves activation state and history and checks the target again.
 
 If a news preview cannot be generated, setup fails safely. Check model quota, primary feeds, or retry once the feed has enough evidence. Do not mistake a successful workflow with a different mode for completed setup.
 

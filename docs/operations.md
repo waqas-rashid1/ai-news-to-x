@@ -4,7 +4,7 @@
 
 Run `pause` to write `enabled=false`, or disable the Actions workflow. Pausing does not retract a post Buffer already accepted. Resume with `activate`, your exact `confirm_handle`, and an empty date. Never move the anchor to force an extra post; use the explicit test operation.
 
-Run `status` for last attempt/publication, eligible dates, content counts, and unresolved submissions. An eligible date may already have been consumed or skipped; it is never replayed. Check Actions failures and provider dashboards periodically. Public workflows may be disabled by GitHub after 60 inactive days; re-enable via Actions. Do not assume state commits exempt a deployment from that rule.
+Run `status` for last attempt/publication, eligible dates, content counts, and unresolved submissions. A time window on an eligible date may already have been consumed or skipped; it is never replayed. Check Actions failures and provider dashboards periodically. Public workflows may be disabled by GitHub after 60 inactive days; re-enable via Actions. Do not assume state commits exempt a deployment from that rule.
 
 ## Ledger outcomes
 
@@ -23,7 +23,9 @@ If a published claim is wrong, pause and review that post directly in X/Buffer b
 
 ## Account/schedule changes
 
-For version 1, in-place migrations are deliberately unsupported. To change handle, cadence, timezone, or clock time: pause the old deployment, resolve every pending post, retain/export its ledger, and create a new deployment with the new settings. Consider the old deployment's used source URLs to avoid repeating recent posts. Never activate two deployments for the same channel concurrently. Editing the audience/voice, model, sources, or content policy does not change the schedule binding.
+Schedule changes now support an in-place **reschedule** operation: pause, resolve pending posts using the old settings, edit the workflow schedule, then run reschedule with your exact handle. Choose a future start date or leave it blank for tomorrow. Review the summary and activate. State and content history are preserved, and reschedule leaves posting paused. See [SCHEDULE.md](../SCHEDULE.md).
+
+Account/repository changes remain unsupported in place. Pause and resolve the old deployment, preserve its ledger, and configure a separate deployment for the new account. Never activate two deployments for the same channel concurrently. Voice, model, sources, and content-policy edits do not alter the schedule binding.
 
 ## Updating the code
 

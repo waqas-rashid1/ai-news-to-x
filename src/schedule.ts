@@ -54,7 +54,30 @@ export function nextDates(
     new Date((first + i * cadence) * DAY).toISOString().slice(0, 10),
   );
 }
-export function slotId(handle: string, date: string, test = false): string {
+export function scheduleTimes(schedule: Schedule): string {
+  return (schedule.hours || [schedule.hour])
+    .map((h) => `${String(h).padStart(2, '0')}:${String(schedule.minute).padStart(2, '0')}`)
+    .join(', ');
+}
+export function slotId(
+  handle: string,
+  date: string,
+  test = false,
+  schedule?: Schedule,
+  now = new Date(),
+): string {
   dayNumber(date);
-  return `${handle}:${test ? 'test:' : ''}${date}`;
+  if (test) return `${handle}:test:${date}`;
+  if (!schedule) return `${handle}:${date}`;
+  if (date !== localDate(now, schedule.timezone))
+    throw new Error('Slot date must be current local date');
+  const hours = schedule.hours || [schedule.hour];
+  const active = hours
+    .filter((h) => h * 60 + schedule.minute <= localMinutes(now, schedule.timezone))
+    .at(-1);
+  if (active === undefined) throw new Error('No posting slot yet');
+  // Keep the final daily slot compatible with legacy single-post ledgers.
+  return active === hours.at(-1)
+    ? `${handle}:${date}`
+    : `${handle}:${date}:${String(active).padStart(2, '0')}${String(schedule.minute).padStart(2, '0')}`;
 }

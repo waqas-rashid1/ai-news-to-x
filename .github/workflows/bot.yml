@@ -1,18 +1,35 @@
 name: AI News to X
+# EDIT YOUR POSTING SCHEDULE HERE — no API keys belong in this file.
+# Minute 17, hours 8 and 20 = 08:17 and 20:17 in the timezone below.
+# One post/day: '17 8 * * *'. Three/day: '17 8,14,20 * * *'. Max six/day.
+# Keep one cron entry. GitHub may delay runs; missed windows are not backfilled.
+env:
+  POST_EVERY_DAYS: '1' # 1 = daily, 2 = every other day. Two times daily = 14/week.
 on:
   schedule:
-    - cron: '17 15 * * *'
-      timezone: 'Etc/UTC' # Change this and the cron here; runtime reads this same schedule.
+    - cron: '17 8,20 * * *'
+      timezone: 'Etc/UTC' # Change to your IANA timezone, e.g. Asia/Karachi.
   workflow_dispatch:
     inputs:
       mode:
         description: 'setup → review preview → activate. test-post creates ONE real post.'
         type: choice
         options:
-          [setup, connections, preview, activate, pause, status, reconcile, test-post, recover]
+          [
+            setup,
+            connections,
+            preview,
+            activate,
+            pause,
+            reschedule,
+            status,
+            reconcile,
+            test-post,
+            recover,
+          ]
         default: setup
       confirm_handle:
-        description: 'Your exact X handle; required for activate, test-post, recover. NEVER enter a key.'
+        description: 'Your exact X handle; required for activate, reschedule, test-post, recover. NEVER enter a key.'
         type: string
       start_date:
         description: 'Optional YYYY-MM-DD for first activation (default: tomorrow). Leave blank on resume.'

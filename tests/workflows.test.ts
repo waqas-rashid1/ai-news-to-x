@@ -18,7 +18,13 @@ describe('workflow permissions', () => {
     expect(bot.jobs.manage.if).toContain('repository.default_branch');
     expect(bot.on.pull_request).toBeUndefined();
     expect(bot.concurrency['cancel-in-progress']).toBe(false);
-    expect(parseSchedule(bot).timezone).toBe('Etc/UTC');
+    expect(parseSchedule(bot)).toEqual({
+      timezone: 'Etc/UTC',
+      hour: 8,
+      minute: 17,
+      hours: [8, 20],
+    });
+    expect(Number(bot.env.POST_EVERY_DAYS)).toBe(1);
   });
   it('pins Actions and passes inputs via environment rather than shell interpolation', () => {
     for (const workflow of [ci, bot])

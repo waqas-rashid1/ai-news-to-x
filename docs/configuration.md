@@ -2,13 +2,12 @@
 
 ## One schedule definition
 
-`.github/workflows/bot.yml` is the clock source for both GitHub and the application. Set one daily `cron` and an IANA `timezone`. Only fixed numeric minute/hour are supported. `config/user.json` selects eligible calendar dates using `cadenceDays` (1–30). Default: 15:17 UTC every two days.
+All schedule settings live at the top of `.github/workflows/bot.yml`: one `cron` with a fixed minute and 1–6 comma-separated hours, an IANA `timezone`, and `env.POST_EVERY_DAYS` (1–30). Default: 08:17 and 20:17 UTC daily. See **[the schedule guide](../SCHEDULE.md)** for editable examples and safe changes after activation.
 
-GitHub schedules run on the default branch and are approximate. At DST spring-forward a skipped time may run at the next valid local time; repeated hours are protected by the same local-date slot ID. Do not add a second cron or an every-minute schedule.
+The application reads the workflow file directly. There is no second schedule to synchronize. GitHub scheduling is approximate; repeated DST hours share a local time-window ID, and missed windows are not backfilled.
 
 ## User settings
 
-- `cadenceDays`: days between normal slots, anchored at activation.
 - `contentPolicy`: `news_only`, `prefer_news`, or `evergreen_only`.
 - `geminiModel`: exact model ID; no automatic paid-model substitution.
 - `audience`: describe your readers.
