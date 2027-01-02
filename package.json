@@ -29,7 +29,7 @@
     "prettier": "^3.7.4",
     "tsx": "^4.23.18",
     "typescript": "^5.9.3",
-    "vitest": "^4.0.16"
+    "vitest": "^5.1.2"
   },
   "description": "Publish source-linked AI news to your X account with Buffer, Gemini, and GitHub Actions.",
   "license": "MIT"
